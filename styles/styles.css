@@ -930,10 +930,10 @@ section {
   margin-bottom: 1rem;
 }
 /* The store badges: "Download from the Microsoft Store" on the Whetprompt card and "Download on the
-   App Store" on the Tamtava card. Each is the store's own artwork, a dark and a light version, kept
-   in img/ because the page loads nothing from another origin (see the CSP). The one for the current
-   theme shows, as Microsoft's badge script would pick it; the other is display: none, so it is
-   neither drawn, fetched (it is lazy) nor read out. */
+   App Store" on the Tamtava and Nearest Sky cards. Each is the store's own artwork, a dark and a
+   light version, kept in img/ because the page loads nothing from another origin (see the CSP). The
+   one for the current theme shows, as Microsoft's badge script would pick it; the other is
+   display: none, so it is neither drawn, fetched (it is lazy) nor read out. */
 .project-store {
   margin-bottom: 0.2rem;
 }

@@ -4,15 +4,16 @@ const { openPanel } = require('./helpers');
 /**
  * The Projects panel is the one place on the site that hands a visitor
  * something to run: installers and disk images for Whetprompt, an npm
- * package for Elastishot, store listings for Whetprompt and Tamtava. What
- * makes that safe to accept - a versioned URL on a host they can inspect, a
- * checksum to compare, a plain statement of what the file is and is not - is
- * all content, and content drifts. These tests pin it for every download
- * button of every card, and pin every copy of the version, file name and
- * digest to each other so a rebuild cannot leave one of them stale. Tamtava is
- * only on the App Store, so its card offers no file of its own, and has to say
- * so rather than leave the visitor looking for one. The panel's accessibility
- * is scanned, in both themes, with every other panel's in accessibility.spec.js.
+ * package for Elastishot, store listings for Whetprompt, Tamtava and Nearest
+ * Sky. What makes that safe to accept - a versioned URL on a host they can
+ * inspect, a checksum to compare, a plain statement of what the file is and
+ * is not - is all content, and content drifts. These tests pin it for every
+ * download button of every card, and pin every copy of the version, file name
+ * and digest to each other so a rebuild cannot leave one of them stale.
+ * Tamtava and Nearest Sky are only on the App Store, so their cards offer no
+ * file of their own, and have to say so rather than leave the visitor looking
+ * for one. The panel's accessibility is scanned, in both themes, with every
+ * other panel's in accessibility.spec.js.
  */
 
 const SHA256 = /^[0-9A-F]{64}$/i;
@@ -34,7 +35,9 @@ const GATEKEEPER = [/not notarized/i, /Privacy & Security/, /Open Anyway/];
 // downloads is only on its store: `storeOnly` is what its note must say
 // instead. `repo` is the public repository the card links to; a private one
 // goes in `privateRepo`, which the card must never link to, since every
-// visitor would get a 404.
+// visitor would get a 404. `companion` is a public repository beside a private
+// one, which the card's note mentions and so the card has to link to: the job
+// that builds Nearest Sky's weather maps.
 const PROJECTS = [
     {
         name: 'Whetprompt',
@@ -67,6 +70,15 @@ const PROJECTS = [
         store: { href: 'https://apps.apple.com/app/tamtava/id6831713388', alt: /App Store/ },
         downloads: [],
         storeOnly: [/App Store only/, /no installer/],
+    },
+    {
+        name: 'Nearest Sky',
+        privateRepo: 'https://github.com/Osman19702/Nearestsky',
+        companion: 'https://github.com/Osman19702/nearest-sky-hints',
+        stack: ['Swift', 'SwiftUI', 'WeatherKit', 'Swift Testing'],
+        store: { href: 'https://apps.apple.com/app/nearest-sky/id6833631307', alt: /App Store/ },
+        downloads: [],
+        storeOnly: [/App Store only/, /no installer/, /weather maps is public/],
     },
 ];
 
@@ -163,6 +175,17 @@ test.describe('Projects panel', () => {
                     const repo = project.privateRepo.toLowerCase();
                     const into = hrefs.filter((href) => href.startsWith(repo) && /^(?:$|[/?#])/.test(href.slice(repo.length)));
                     expect(into, 'a link every visitor gets a 404 from').toEqual([]);
+                });
+            }
+
+            if (project.companion) {
+                test('links to the public repository its note mentions', async ({ page }) => {
+                    await openProjects(page);
+                    const link = cardOf(page, i).locator(`a[href="${project.companion}"]`);
+                    await expect(link).toHaveCount(1);
+                    await expect(link).toBeVisible();
+                    await expect(link).toHaveAttribute('target', '_blank');
+                    await expect(link).toHaveAttribute('rel', /\bnoreferrer\b/);
                 });
             }
 
